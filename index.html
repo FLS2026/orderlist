@@ -1,0 +1,734 @@
+id: fsl-order-payroll-system
+name: FSL订单记录和工资系统
+type: html
+content: |-
+  <!DOCTYPE html>
+  <html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FSL订单记录和工资系统</title>
+    <style>
+      :root{
+        --bg:#eef4fb;
+        --panel:#ffffff;
+        --panel2:#f8fbff;
+        --text:#1f2937;
+        --muted:#64748b;
+        --line:#dbe4f0;
+        --primary:#2563eb;
+        --primary2:#1d4ed8;
+        --success:#16a34a;
+        --warning:#d97706;
+        --danger:#dc2626;
+        --shadow:0 10px 30px rgba(15,23,42,.08);
+        --radius:18px;
+        --cell-h:34px;
+      }
+      *{box-sizing:border-box}
+      body{
+        margin:0;
+        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(37,99,235,.10), transparent 28%),
+          radial-gradient(circle at top right, rgba(22,163,74,.08), transparent 25%),
+          var(--bg);
+        color:var(--text);
+      }
+      .app{max-width:1900px;margin:0 auto;padding:20px}
+      .topbar{
+        background:linear-gradient(135deg,#1d4ed8,#2563eb 45%,#60a5fa);
+        color:#fff;
+        border-radius:24px;
+        padding:22px 24px;
+        box-shadow:var(--shadow);
+        margin-bottom:18px;
+      }
+      .topbar h1{margin:0 0 6px;font-size:30px}
+      .topbar p{margin:0;opacity:.92}
+      .layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+      .sidebar,.main{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:var(--radius);
+        box-shadow:var(--shadow);
+      }
+      .sidebar{padding:16px;position:sticky;top:20px}
+      .sidebar h2{margin:0 0 12px;font-size:18px}
+      .navbtn{
+        width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+        padding:12px 14px;border-radius:14px;text-align:left;margin-bottom:10px;cursor:pointer;
+        transition:.2s;font-weight:700;
+      }
+      .navbtn:hover,.navbtn.active{background:#dbeafe;border-color:#93c5fd;color:var(--primary2)}
+      .mini{color:var(--muted);font-size:13px;line-height:1.6}
+      .main{padding:18px;min-height:760px}
+      .toolbar{
+        display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px;
+      }
+      .btn{
+        border:none;border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700;transition:.2s;
+      }
+      .btn.primary{background:var(--primary);color:#fff}
+      .btn.primary:hover{background:var(--primary2)}
+      .btn.ghost{background:#eef4ff;color:var(--primary2);border:1px solid #cfe0ff}
+      .btn.good{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+      .btn.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+      .btn.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+      .sheet{display:none}
+      .sheet.active{display:block}
+      .section-head{
+        display:flex;justify-content:space-between;gap:10px;align-items:center;margin:6px 0 14px;
+      }
+      .section-head h2{margin:0;font-size:22px}
+      .hint{color:var(--muted);font-size:13px}
+      .cards{
+        display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;
+      }
+      .cardx{
+        background:linear-gradient(180deg,#ffffff,#f8fbff);border:1px solid var(--line);
+        border-radius:18px;padding:16px;
+      }
+      .cardx .label{color:var(--muted);font-size:13px;margin-bottom:8px}
+      .cardx .value{font-size:26px;font-weight:800}
+      .cardx .sub{margin-top:6px;color:var(--muted);font-size:12px}
+      .dashboard{
+        display:grid;grid-template-columns:1.3fr .9fr;gap:12px;
+      }
+      .chartbox{
+        border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;
+      }
+      .chartbox h3{margin:0 0 14px;font-size:16px}
+      .barrow{
+        display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;margin:12px 0;
+      }
+      .barbg{
+        width:100%;height:12px;background:#edf2f7;border-radius:999px;overflow:hidden;
+      }
+      .bar{
+        height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa);
+      }
+      .tip{
+        background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;
+        padding:12px 14px;border-radius:14px;margin-top:12px;font-size:13px;line-height:1.7;
+      }
+      .tablewrap{
+        overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;
+        max-height:calc(100vh - 250px);
+      }
+      table{
+        border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;
+      }
+      thead th{
+        position:sticky;top:0;z-index:5;background:#f8fafc;
+      }
+      th,td{
+        border-right:1px solid #edf2f7;border-bottom:1px solid var(--line);
+        min-width:120px;height:var(--cell-h);padding:0;vertical-align:middle;
+      }
+      th{
+        font-size:13px;color:#334155;font-weight:700;white-space:nowrap;
+      }
+      th.corner, td.rownum{
+        position:sticky;left:0;z-index:6;background:#f8fafc;min-width:54px;width:54px;text-align:center;
+      }
+      th.colhead{
+        text-align:center;
+        min-width:120px;
+      }
+      td.rownum{
+        background:#f8fafc;
+        color:#64748b;
+        font-size:12px;
+        font-weight:700;
+      }
+      td input,td select{
+        width:100%;height:100%;border:none;outline:none;padding:0 10px;font-size:14px;background:transparent;color:var(--text);
+      }
+      td input:focus,td select:focus{background:#eff6ff}
+      td.readonly{
+        padding:0 10px;background:#fcfdff;color:#0f172a;white-space:nowrap;font-size:14px;
+      }
+      .selected{
+        outline:2px solid #60a5fa;
+        outline-offset:-2px;
+        background:#eff6ff !important;
+      }
+      .sheet-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#eff6ff;color:var(--primary2);font-size:12px;font-weight:800}
+      .footer{margin-top:12px;text-align:center;color:var(--muted);font-size:12px}
+      .subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+      .listbox{
+        border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;
+      }
+      .rowitem{
+        display:grid;grid-template-columns:1fr 120px 120px;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center;
+      }
+      .rowitem:last-child{border-bottom:none}
+      .rowitem span{color:var(--muted);font-size:12px}
+      .salary-pill{font-weight:700;color:#0f172a}
+      .print-only{display:none}
+      @media print{
+        body{background:#fff}
+        .sidebar,.topbar,.toolbar,.no-print{display:none !important}
+        .layout{display:block}
+        .main{box-shadow:none;border:none;padding:0}
+        .sheet{display:none !important}
+        .print-only{display:block}
+        .print-area{padding:16px}
+        .page-break{page-break-after:always}
+      }
+      @media (max-width:1200px){
+        .layout{grid-template-columns:1fr}
+        .sidebar{position:relative;top:auto}
+        .cards,.dashboard,.subgrid{grid-template-columns:1fr}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar no-print">
+        <h1>FSL订单记录和工资系统</h1>
+        <p>Excel 终极增强版 · 行号列标 · 冻结表头 · 复制粘贴 · 打印工资条</p>
+      </div>
+
+      <div class="layout">
+        <aside class="sidebar no-print">
+          <h2>功能导航</h2>
+          <div id="nav"></div>
+          <div class="mini" style="margin-top:14px">
+            <b>操作提示：</b><br/>
+            1. 点击表格单元格直接编辑<br/>
+            2. 支持整块复制粘贴<br/>
+            3. 行号和列标已启用<br/>
+            4. 工资条可直接打印
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="toolbar no-print">
+            <div>
+              <button class="btn primary" onclick="addRow(activeSheet)">+ 新增一行</button>
+              <button class="btn ghost" onclick="saveData()">保存</button>
+              <button class="btn good" onclick="exportJSON()">导出JSON</button>
+              <button class="btn warn" onclick="importJSON()">导入JSON</button>
+              <button class="btn danger" onclick="clearData()">清空数据</button>
+            </div>
+            <div>
+              <button class="btn ghost" onclick="printCurrent()">打印当前表</button>
+              <button class="btn primary" onclick="printSalarySlips()">打印工资条</button>
+            </div>
+          </div>
+
+          <div id="sheet-dashboard" class="sheet active">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>仪表盘</h2>
+                <span class="badge">自动联动</span>
+              </div>
+              <div class="hint">订单、提成、工资、奖项、扣款实时汇总</div>
+            </div>
+
+            <div class="cards">
+              <div class="cardx"><div class="label">总订单金额</div><div class="value" id="kpiTotal">0</div><div class="sub">订单录入汇总</div></div>
+              <div class="cardx"><div class="label">订单数量</div><div class="value" id="kpiOrders">0</div><div class="sub">有效订单行</div></div>
+              <div class="cardx"><div class="label">总成单数</div><div class="value" id="kpiDeals">0</div><div class="sub">总金额 > 2000 记 1 单</div></div>
+              <div class="cardx"><div class="label">预计发工资</div><div class="value" id="kpiPayroll">0</div><div class="sub">工资汇总总额</div></div>
+            </div>
+
+            <div class="dashboard">
+              <div class="chartbox">
+                <h3>员工工资排行</h3>
+                <div id="salaryBars"></div>
+              </div>
+              <div class="chartbox">
+                <h3>系统说明</h3>
+                <div class="tip">
+                  <b>提成规则：</b><br/>
+                  无异业且接待=邀约：单人 4%<br/>
+                  无异业且接待≠邀约：接待 2%，邀约 2%<br/>
+                  有异业：接待 1%，邀约 1%，不单列异业提成<br/><br/>
+                  <b>奖项：</b><br/>
+                  总金额 > 10000：大单奖 50<br/>
+                  总金额 > 15000：超级大单奖 150<br/><br/>
+                  <b>考勤：</b><br/>
+                  迟到每次扣 5 元<br/>
+                  请假扣款 = 底薪 / 实际出勤天数 × 请假天数<br/>
+                  加班工资手动输入
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="sheet-orders" class="sheet">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>订单录入</h2>
+                <span class="badge">A-P 字段</span>
+              </div>
+              <div class="hint">支持复制粘贴、冻结表头、行号列标</div>
+            </div>
+            <div class="tablewrap">
+              <table id="ordersTable"></table>
+            </div>
+          </div>
+
+          <div id="sheet-split" class="sheet">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>提成拆分</h2>
+                <span class="badge">自动生成</span>
+              </div>
+              <div class="hint">根据订单录入自动计算接待/邀约提成和奖项</div>
+            </div>
+            <div class="tablewrap">
+              <table id="splitTable"></table>
+            </div>
+          </div>
+
+          <div id="sheet-attendance" class="sheet">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>考勤</h2>
+                <span class="badge">手动录入</span>
+              </div>
+              <div class="hint">迟到扣款、请假扣款、加班工资自动参与工资汇总</div>
+            </div>
+            <div class="tablewrap">
+              <table id="attTable"></table>
+            </div>
+          </div>
+
+          <div id="sheet-payroll" class="sheet">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>工资汇总</h2>
+                <span class="badge">自动联动</span>
+              </div>
+              <div class="hint">按员工汇总底薪、提成、奖项、扣款、实发工资</div>
+            </div>
+            <div class="tablewrap">
+              <table id="payTable"></table>
+            </div>
+          </div>
+
+          <div id="sheet-slips" class="sheet">
+            <div class="section-head">
+              <div class="sheet-title">
+                <h2>工资条</h2>
+                <span class="badge">可打印</span>
+              </div>
+              <div class="hint">打印前可先预览工资条列表</div>
+            </div>
+            <div class="subgrid">
+              <div class="listbox" id="slipList"></div>
+              <div class="chartbox">
+                <h3>打印说明</h3>
+                <div class="tip">
+                  点击右上角 <b>“打印工资条”</b>，会进入打印模式。<br/>
+                  浏览器会自动按员工生成工资条页面，适合直接输出纸质工资单。
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <div class="footer no-print">本地版 · 数据保存在浏览器 localStorage 中</div>
+    </div>
+
+    <script>
+      const SHEETS = [
+        { id:'dashboard', name:'仪表盘' },
+        { id:'orders', name:'订单录入' },
+        { id:'split', name:'提成拆分' },
+        { id:'attendance', name:'考勤' },
+        { id:'payroll', name:'工资汇总' },
+        { id:'slips', name:'工资条' },
+      ];
+      const orderCols = ['日期','订单编号','地址','电话号码','总金额','定金','补定金','结账','收款方式','接待销售员','邀约销售员','异业带单销售员','零售','支出','备注','其他'];
+      const orderKeys = ['date','no','addr','phone','amount','deposit','deposit2','settle','payway','host','invite','third','retail','expense','remark','other'];
+      const payWays = ['微信','支付宝','现金','刷卡','其他'];
+      const staff = ['张三','李四','王五','赵六','陈晨','刘洋'];
+
+      let activeSheet = 'dashboard';
+      let data = loadData();
+
+      function defaultData(){
+        return {
+          orders: [
+            {date:'2026-05-10',no:'FSL001',addr:'示例地址1',phone:'13800000001',amount:12800,deposit:2000,deposit2:0,settle:10800,payway:'微信',host:'张三',invite:'李四',third:'',retail:300,expense:80,remark:'示例订单',other:''},
+            {date:'2026-05-10',no:'FSL002',addr:'示例地址2',phone:'13800000002',amount:16800,deposit:3000,deposit2:0,settle:13800,payway:'支付宝',host:'李四',invite:'李四',third:'王五',retail:0,expense:120,remark:'超级大单',other:''}
+          ],
+          attendance: staff.map((n,i)=>({name:n,base:5000+i*500,days:26,lates:2,leave:1,overtime:200,otherDeduct:0})),
+        };
+      }
+
+      function loadData(){
+        const raw = localStorage.getItem('fsl_payroll_v3');
+        if(raw) return JSON.parse(raw);
+        return defaultData();
+      }
+
+      function saveData(){
+        localStorage.setItem('fsl_payroll_v3', JSON.stringify(data));
+        renderAll();
+        alert('已保存');
+      }
+
+      function exportJSON(){
+        const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'FSL订单记录和工资系统.json';
+        a.click();
+      }
+
+      function importJSON(){
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.json';
+        inp.onchange = e => {
+          const file = e.target.files[0];
+          const reader = new FileReader();
+          reader.onload = ev => {
+            data = JSON.parse(ev.target.result);
+            saveData();
+          };
+          reader.readAsText(file);
+        };
+        inp.click();
+      }
+
+      function clearData(){
+        if(confirm('确定清空所有数据吗？')) {
+          localStorage.removeItem('fsl_payroll_v3');
+          data = defaultData();
+          renderAll();
+        }
+      }
+
+      function showSheet(id){
+        activeSheet = id;
+        SHEETS.forEach(s => {
+          document.getElementById('sheet-' + s.id).classList.toggle('active', s.id === id);
+          const btn = document.getElementById('nav-' + s.id);
+          if(btn) btn.classList.toggle('active', s.id === id);
+        });
+        if(id === 'slips') renderSlips();
+        if(id === 'dashboard') renderDashboard();
+      }
+
+      function makeNav(){
+        const nav = document.getElementById('nav');
+        nav.innerHTML = SHEETS.map(s => `<button class="navbtn ${s.id===activeSheet?'active':''}" id="nav-${s.id}" onclick="showSheet('${s.id}')">${s.name}</button>`).join('');
+      }
+
+      function addRow(sheet){
+        if(sheet==='orders'){
+          data.orders.push({date:'',no:'',addr:'',phone:'',amount:'',deposit:'',deposit2:'',settle:'',payway:'微信',host:'',invite:'',third:'',retail:'',expense:'',remark:'',other:''});
+        }else if(sheet==='attendance'){
+          data.attendance.push({name:'',base:5000,days:26,lates:0,leave:0,overtime:0,otherDeduct:0});
+        }
+        renderAll();
+      }
+
+      function delRow(sheet, index){
+        if(confirm('确定删除这一行吗？')){
+          data[sheet].splice(index,1);
+          renderAll();
+        }
+      }
+
+      function num(v){ v = parseFloat(v); return isNaN(v)?0:v; }
+
+      function calc(){
+        const orders = data.orders || [];
+        const splitRows = [];
+        const staffMap = {};
+        const attendanceMap = {};
+
+        (data.attendance || []).forEach(r=>{
+          attendanceMap[r.name] = r;
+          staffMap[r.name] = staffMap[r.name] || {name:r.name,commission:0,award:0,base:num(r.base),days:num(r.days),lates:num(r.lates),leave:num(r.leave),overtime:num(r.overtime),otherDeduct:num(r.otherDeduct)};
+        });
+
+        orders.forEach((o, idx)=>{
+          const amount = num(o.amount);
+          const hasThird = !!String(o.third||'').trim();
+          const host = String(o.host||'').trim();
+          const invite = String(o.invite||'').trim();
+          let hostRate = 0, inviteRate = 0, hostComm = 0, inviteComm = 0;
+
+          if(hasThird){
+            hostRate = 0.01;
+            inviteRate = 0.01;
+          }else if(host && invite && host === invite){
+            hostRate = 0.04;
+          }else{
+            hostRate = 0.02;
+            inviteRate = 0.02;
+          }
+
+          hostComm = amount * hostRate;
+          inviteComm = amount * inviteRate;
+
+          const bigAward = amount > 15000 ? 150 : amount > 10000 ? 50 : 0;
+          const deals = amount > 2000 ? 1 : 0;
+
+          if(host){
+            staffMap[host] = staffMap[host] || {name:host,commission:0,award:0,base:0,days:26,lates:0,leave:0,overtime:0,otherDeduct:0};
+            staffMap[host].commission += hostComm;
+            staffMap[host].award += bigAward / (host && invite && host !== invite && !hasThird ? 2 : 1);
+          }
+          if(invite && invite !== host){
+            staffMap[invite] = staffMap[invite] || {name:invite,commission:0,award:0,base:0,days:26,lates:0,leave:0,overtime:0,otherDeduct:0};
+            staffMap[invite].commission += inviteComm;
+            staffMap[invite].award += bigAward / ((host && invite && host !== invite && !hasThird) ? 2 : 1);
+          }
+
+          splitRows.push({
+            idx: idx+1, date:o.date||'', no:o.no||'', amount, host, invite, third:String(o.third||'').trim()?'有':'无',
+            hostComm, inviteComm, bigAward, deals
+          });
+        });
+
+        const payroll = Object.values(staffMap).map(r=>{
+          const lateDeduct = num(r.lates) * 5;
+          const leaveDeduct = num(r.days) > 0 ? (num(r.base) / num(r.days) * num(r.leave)) : 0;
+          const salary = num(r.base) + num(r.commission) + num(r.award) + num(r.overtime) - lateDeduct - leaveDeduct - num(r.otherDeduct);
+          return {...r, lateDeduct, leaveDeduct, salary};
+        });
+
+        return {splitRows, payroll};
+      }
+
+      function renderOrders(){
+        const table = document.getElementById('ordersTable');
+        const head = `<thead><tr><th class="corner">#</th>${orderCols.map((c,i)=>`<th class="colhead">${String.fromCharCode(65+i)} ${c}</th>`).join('')}<th class="colhead">操作</th></tr></thead>`;
+        const body = data.orders.map((r,ri)=>`
+          <tr>
+            <td class="rownum">${ri+1}</td>
+            ${orderKeys.map((k,ci)=>{
+              const type = ['amount','deposit','deposit2','settle','retail','expense'].includes(k)?'number':'text';
+              if(k==='payway'){
+                return `<td><select data-sheet="orders" data-row="${ri}" data-key="${k}">${payWays.map(x=>`<option ${r[k]===x?'selected':''}>${x}</option>`).join('')}</select></td>`;
+              }
+              return `<td><input type="${type}" value="${r[k]??''}" data-sheet="orders" data-row="${ri}" data-key="${k}" /></td>`;
+            }).join('')}
+            <td class="readonly"><button class="btn danger" style="padding:6px 10px" onclick="delRow('orders',${ri})">删</button></td>
+          </tr>
+        `).join('');
+        table.innerHTML = head + `<tbody>${body}</tbody>`;
+      }
+
+      function renderSplit(){
+        const {splitRows} = calc();
+        const table = document.getElementById('splitTable');
+        const cols = ['序号','日期','订单编号','金额','接待','邀约','异业','接待提成','邀约提成','大单奖','成单数'];
+        const head = `<thead><tr><th class="corner">#</th>${cols.map((c,i)=>`<th class="colhead">${c}</th>`).join('')}</tr></thead>`;
+        const body = splitRows.map((r,ri)=>`
+          <tr>
+            <td class="rownum">${ri+1}</td>
+            <td class="readonly">${r.idx}</td>
+            <td class="readonly">${r.date}</td>
+            <td class="readonly">${r.no}</td>
+            <td class="readonly">${r.amount.toFixed(2)}</td>
+            <td class="readonly">${r.host}</td>
+            <td class="readonly">${r.invite}</td>
+            <td class="readonly">${r.third}</td>
+            <td class="readonly">${r.hostComm.toFixed(2)}</td>
+            <td class="readonly">${r.inviteComm.toFixed(2)}</td>
+            <td class="readonly">${r.bigAward.toFixed(2)}</td>
+            <td class="readonly">${r.deals}</td>
+          </tr>
+        `).join('');
+        table.innerHTML = head + `<tbody>${body}</tbody>`;
+      }
+
+      function renderAttendance(){
+        const table = document.getElementById('attTable');
+        const cols = ['姓名','底薪','实际出勤天数','迟到次数','请假天数','加班工资','其他扣款'];
+        const head = `<thead><tr><th class="corner">#</th>${cols.map(c=>`<th class="colhead">${c}</th>`).join('')}<th class="colhead">操作</th></tr></thead>`;
+        const body = data.attendance.map((r,ri)=>`
+          <tr>
+            <td class="rownum">${ri+1}</td>
+            <td><input type="text" value="${r.name??''}" data-sheet="attendance" data-row="${ri}" data-key="name" /></td>
+            <td><input type="number" value="${r.base??0}" data-sheet="attendance" data-row="${ri}" data-key="base" /></td>
+            <td><input type="number" value="${r.days??0}" data-sheet="attendance" data-row="${ri}" data-key="days" /></td>
+            <td><input type="number" value="${r.lates??0}" data-sheet="attendance" data-row="${ri}" data-key="lates" /></td>
+            <td><input type="number" value="${r.leave??0}" data-sheet="attendance" data-row="${ri}" data-key="leave" /></td>
+            <td><input type="number" value="${r.overtime??0}" data-sheet="attendance" data-row="${ri}" data-key="overtime" /></td>
+            <td><input type="number" value="${r.otherDeduct??0}" data-sheet="attendance" data-row="${ri}" data-key="otherDeduct" /></td>
+            <td class="readonly"><button class="btn danger" style="padding:6px 10px" onclick="delRow('attendance',${ri})">删</button></td>
+          </tr>
+        `).join('');
+        table.innerHTML = head + `<tbody>${body}</tbody>`;
+      }
+
+      function renderPayroll(){
+        const {payroll} = calc();
+        const table = document.getElementById('payTable');
+        const cols = ['姓名','底薪','提成','奖项','加班','迟到扣款','请假扣款','其他扣款','实发工资'];
+        const head = `<thead><tr><th class="corner">#</th>${cols.map(c=>`<th class="colhead">${c}</th>`).join('')}</tr></thead>`;
+        const body = payroll.map((r,ri)=>`
+          <tr>
+            <td class="rownum">${ri+1}</td>
+            <td class="readonly">${r.name||''}</td>
+            <td class="readonly">${num(r.base).toFixed(2)}</td>
+            <td class="readonly">${num(r.commission).toFixed(2)}</td>
+            <td class="readonly">${num(r.award).toFixed(2)}</td>
+            <td class="readonly">${num(r.overtime).toFixed(2)}</td>
+            <td class="readonly">${num(r.lateDeduct).toFixed(2)}</td>
+            <td class="readonly">${num(r.leaveDeduct).toFixed(2)}</td>
+            <td class="readonly">${num(r.otherDeduct).toFixed(2)}</td>
+            <td class="readonly"><b>${num(r.salary).toFixed(2)}</b></td>
+          </tr>
+        `).join('');
+        table.innerHTML = head + `<tbody>${body}</tbody>`;
+      }
+
+      function renderDashboard(){
+        const {payroll} = calc();
+        const total = data.orders.reduce((s,r)=>s+num(r.amount),0);
+        const ordersCount = data.orders.filter(r=>String(r.no||'').trim() || String(r.date||'').trim() || num(r.amount)>0).length;
+        const deals = data.orders.reduce((s,r)=>s+(num(r.amount)>2000?1:0),0);
+        const payTotal = payroll.reduce((s,r)=>s+num(r.salary),0);
+
+        document.getElementById('kpiTotal').textContent = total.toFixed(2);
+        document.getElementById('kpiOrders').textContent = ordersCount;
+        document.getElementById('kpiDeals').textContent = deals;
+        document.getElementById('kpiPayroll').textContent = payTotal.toFixed(2);
+
+        const sorted = [...payroll].sort((a,b)=>num(b.salary)-num(a.salary)).slice(0,6);
+        const max = Math.max(...sorted.map(x=>num(x.salary)),1);
+        document.getElementById('salaryBars').innerHTML = sorted.map(r=>`
+          <div class="barrow">
+            <div>${r.name||'未命名'}</div>
+            <div class="barbg"><div class="bar" style="width:${(num(r.salary)/max*100)||0}%"></div></div>
+            <div style="text-align:right">${num(r.salary).toFixed(0)}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderSlips(){
+        const {payroll} = calc();
+        const box = document.getElementById('slipList');
+        box.innerHTML = payroll.map(r=>`
+          <div class="rowitem">
+            <div>
+              <strong>${r.name||'未命名'}</strong>
+              <span>底薪 ${num(r.base).toFixed(2)} · 提成 ${num(r.commission).toFixed(2)} · 奖项 ${num(r.award).toFixed(2)}</span>
+            </div>
+            <div class="salary-pill">实发</div>
+            <div style="text-align:right;font-weight:800">${num(r.salary).toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderAll(){
+        renderOrders();
+        renderSplit();
+        renderAttendance();
+        renderPayroll();
+        renderDashboard();
+        renderSlips();
+        makeNav();
+        bindInputs();
+      }
+
+      function bindInputs(){
+        document.querySelectorAll('input[data-sheet],select[data-sheet]').forEach(el=>{
+          el.onfocus = ()=> el.classList.add('selected');
+          el.onblur = ()=> el.classList.remove('selected');
+          el.oninput = e=>{
+            const sheet = e.target.dataset.sheet;
+            const row = +e.target.dataset.row;
+            const key = e.target.dataset.key;
+            let val = e.target.value;
+            if(sheet==='orders' && ['amount','deposit','deposit2','settle','retail','expense'].includes(key)) val = val===''?'':num(val);
+            if(sheet==='attendance' && ['base','days','lates','leave','overtime','otherDeduct'].includes(key)) val = val===''?'':num(val);
+            data[sheet][row][key] = val;
+            renderSplit(); renderPayroll(); renderDashboard(); renderSlips();
+          };
+        });
+
+        document.querySelectorAll('#ordersTable td, #attTable td').forEach(td=>{
+          td.onmousedown = ()=> td.classList.add('selected');
+          td.onmouseup = ()=> setTimeout(()=>td.classList.remove('selected'),200);
+        });
+
+        enablePasteToTable('ordersTable', 'orders', orderKeys);
+        enablePasteToTable('attTable', 'attendance', ['name','base','days','lates','leave','overtime','otherDeduct']);
+      }
+
+      function enablePasteToTable(tableId, sheet, keys){
+        const table = document.getElementById(tableId);
+        table.onpaste = e=>{
+          const text = (e.clipboardData || window.clipboardData).getData('text');
+          const rows = text.trim().split(/\r?\n/).map(r=>r.split('\t'));
+          const active = document.activeElement;
+          if(!active || !active.dataset || active.dataset.sheet !== sheet) return;
+          e.preventDefault();
+          const startRow = +active.dataset.row;
+          const startKey = active.dataset.key;
+          const startCol = keys.indexOf(startKey);
+          rows.forEach((rr,ri)=>{
+            const tr = startRow + ri;
+            if(!data[sheet][tr]) return;
+            rr.forEach((cell,ci)=>{
+              const key = keys[startCol + ci];
+              if(!key) return;
+              let val = cell;
+              if(sheet==='orders' && ['amount','deposit','deposit2','settle','retail','expense'].includes(key)) val = val===''?'':num(val);
+              if(sheet==='attendance' && ['base','days','lates','leave','overtime','otherDeduct'].includes(key)) val = val===''?'':num(val);
+              data[sheet][tr][key] = val;
+            });
+          });
+          renderAll();
+        };
+      }
+
+      function printCurrent(){ window.print(); }
+
+      function printSalarySlips(){
+        const {payroll} = calc();
+        const w = window.open('', '_blank');
+        w.document.write(`
+          <html><head><title>工资条打印</title>
+          <meta charset="UTF-8"/>
+          <style>
+            body{font-family:Arial,"Microsoft YaHei",sans-serif;padding:20px;color:#111}
+            .slip{border:1px solid #222;padding:16px;margin-bottom:16px;border-radius:12px}
+            h2{margin:0 0 10px}
+            .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #ddd}
+            .row:last-child{border-bottom:none}
+            .name{font-size:18px;font-weight:700}
+          </style></head><body>
+        `);
+        payroll.forEach((r,i)=>{
+          w.document.write(`
+            <div class="slip">
+              <h2>工资条</h2>
+              <div class="row"><div class="name">${r.name||'未命名'}</div><div>第 ${i+1} 张</div></div>
+              <div class="row"><div>底薪</div><div>${num(r.base).toFixed(2)}</div></div>
+              <div class="row"><div>提成</div><div>${num(r.commission).toFixed(2)}</div></div>
+              <div class="row"><div>奖项</div><div>${num(r.award).toFixed(2)}</div></div>
+              <div class="row"><div>加班</div><div>${num(r.overtime).toFixed(2)}</div></div>
+              <div class="row"><div>迟到扣款</div><div>${num(r.lateDeduct).toFixed(2)}</div></div>
+              <div class="row"><div>请假扣款</div><div>${num(r.leaveDeduct).toFixed(2)}</div></div>
+              <div class="row"><div>其他扣款</div><div>${num(r.otherDeduct).toFixed(2)}</div></div>
+              <div class="row"><div><b>实发工资</b></div><div><b>${num(r.salary).toFixed(2)}</b></div></div>
+            </div>
+          `);
+        });
+        w.document.write('</body></html>');
+        w.document.close();
+        w.focus();
+        w.print();
+      }
+
+      renderAll();
+    </script>
+  </body>
+  </html>
